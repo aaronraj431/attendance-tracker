@@ -77,6 +77,54 @@
             grid-column: span 12 / span 12 !important;
         }
 
+        /* Responsive Mobile & Desktop Admin & Portal Alignment Enhancements */
+        @media (max-width: 640px) {
+            header .max-w-7xl {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            #portal-nav-group {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            #portal-nav-group::-webkit-scrollbar {
+                display: none;
+            }
+            #portal-nav-group button {
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            #admin-session-container {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            #calendar-days-grid > div {
+                min-height: 82px !important;
+                padding: 0.35rem !important;
+            }
+        }
+
+        /* Crisp vertical & horizontal text alignment across Admin tables and modals */
+        #view-employees table th,
+        #view-employees table td,
+        #view-reports table th,
+        #view-reports table td,
+        #shift-roster-modal table th,
+        #shift-roster-modal table td {
+            vertical-align: middle;
+        }
+        #view-employees table th,
+        #view-reports table th {
+            white-space: nowrap;
+            letter-spacing: 0.04em;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
         /* Custom clean scrollbars */
         ::-webkit-scrollbar {
             width: 6px;
@@ -114,7 +162,7 @@
             </div>
 
             <!-- Header Clock, Tabs & Admin Security Lock -->
-            <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center justify-between lg:justify-end gap-2.5 sm:gap-3 flex-wrap w-full lg:w-auto">
                 <div class="hidden lg:flex flex-col text-right px-3.5 py-1.5 bg-red-50 border border-red-200 rounded-xl">
                     <div id="live-clock" class="text-sm font-mono font-extrabold text-red-700 leading-tight">--:--:--</div>
                     <div id="live-date" class="text-[10px] font-bold text-slate-800">Loading...</div>
@@ -238,16 +286,31 @@
                     </div>
 
                     <!-- Camera Offline Fallback -->
-                    <div id="camera-fallback" class="hidden absolute inset-0 bg-white/95 flex flex-col items-center justify-center p-6 text-center z-20">
-                        <div class="w-14 h-14 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mb-3">
-                            <i data-lucide="video-off" class="w-7 h-7"></i>
+                    <div id="camera-fallback" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 overflow-y-auto">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mb-2.5 flex-shrink-0">
+                            <i data-lucide="video-off" class="w-6 h-6 sm:w-7 sm:h-7"></i>
                         </div>
                         <h3 class="text-sm font-extrabold text-slate-900 mb-1">Webcam Inactive or Permission Blocked</h3>
-                        <p class="text-xs text-slate-700 font-medium max-w-sm mb-4">Grant webcam permissions or use the manual employee dropdown below.</p>
-                        <button onclick="initWebcam()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-sm">
-                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                            <span>Retry Camera Authorization</span>
-                        </button>
+                        <p id="camera-fallback-desc" class="text-xs text-slate-700 font-medium max-w-md mb-3 leading-relaxed">Grant webcam permissions or click below to re-request camera access.</p>
+                        <div id="camera-permission-steps" class="hidden text-left bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3 max-w-md w-full text-[11px] text-slate-800 space-y-1">
+                            <div class="font-extrabold text-red-700 flex items-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                <span>How to Re-Enable Camera After Blocking:</span>
+                            </div>
+                            <div>1. Tap the <strong>Lock / Site Settings icon</strong> in your browser address bar.</div>
+                            <div>2. Set <strong>Camera</strong> permission from <em>Block</em> to <strong>Allow</strong> (or <em>Ask</em>).</div>
+                            <div>3. Return here — camera will auto-start, or tap <strong>Allow &amp; Start Camera</strong> below.</div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button onclick="requestCameraPermissionAgain()" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-sm">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span>Allow &amp; Start Camera</span>
+                            </button>
+                            <button onclick="switchCameraFacingModeAndRetry()" class="px-3.5 py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                                <i data-lucide="switch-camera" class="w-4 h-4 text-red-600"></i>
+                                <span>Switch Cam</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -377,7 +440,7 @@
         <!-- VIEW 2: EMPLOYEE-WISE SHIFT & LOGIN CALENDAR                   -->
         <!-- ============================================================== -->
         <section id="view-calendar" class="hidden space-y-5">
-            <div class="bg-white border border-slate-200 p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4 shadow-md">
+            <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-3xl flex flex-col xl:flex-row xl:justify-between xl:items-center gap-4 shadow-md">
                 <div class="flex items-center gap-3">
                     <div class="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-600">
                         <i data-lucide="calendar" class="w-6 h-6"></i>
@@ -431,18 +494,18 @@
                         <span id="cal-emp-details" class="text-slate-700 font-medium text-[11px]">Select an employee above to preview their schedule</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-5 text-xs font-mono">
-                    <div class="text-right">
+                <div class="grid grid-cols-3 gap-3 sm:gap-5 text-xs font-mono w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                    <div class="text-left sm:text-right">
                         <span class="text-slate-600 block text-[10px] uppercase font-sans font-bold">Manager Rostered</span>
-                        <span id="cal-stat-custom" class="text-red-700 font-extrabold">0 Days</span>
+                        <span id="cal-stat-custom" class="text-red-700 font-extrabold tabular-nums">0 Days</span>
                     </div>
-                    <div class="text-right">
-                        <span class="text-slate-600 block text-[10px] uppercase font-sans font-bold">Default Shift (09:30-18:30)</span>
-                        <span id="cal-stat-default" class="text-slate-900 font-extrabold">0 Days</span>
+                    <div class="text-left sm:text-right">
+                        <span class="text-slate-600 block text-[10px] uppercase font-sans font-bold">Default Shift</span>
+                        <span id="cal-stat-default" class="text-slate-900 font-extrabold tabular-nums">0 Days</span>
                     </div>
-                    <div class="text-right">
-                        <span class="text-slate-600 block text-[10px] uppercase font-sans font-bold">Total Punches Logged</span>
-                        <span id="cal-stat-punches" class="text-emerald-800 font-extrabold">0 Logs</span>
+                    <div class="text-left sm:text-right">
+                        <span class="text-slate-600 block text-[10px] uppercase font-sans font-bold">Total Punches</span>
+                        <span id="cal-stat-punches" class="text-emerald-800 font-extrabold tabular-nums">0 Logs</span>
                     </div>
                 </div>
             </div>
@@ -482,16 +545,16 @@
         <!-- VIEW 3: EMPLOYEES & BIOMETRICS DIRECTORY                       -->
         <!-- ============================================================== -->
         <section id="view-employees" class="hidden space-y-5">
-            <div class="bg-white border border-slate-200 p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4 shadow-md">
-                <div>
-                    <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                        <i data-lucide="users" class="w-5 h-5 text-red-600"></i>
+            <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-3xl flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 shadow-md">
+                <div class="space-y-1 text-left">
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2 leading-snug">
+                        <i data-lucide="users" class="w-5 h-5 text-red-600 flex-shrink-0"></i>
                         <span>20Cube Logistics Staff &amp; Biometrics Roster</span>
                     </h2>
-                    <p class="text-xs text-slate-700 font-medium mt-0.5">Restricted Departments: <span class="text-red-700 font-bold">Central Operations</span>, <span class="text-red-700 font-bold">Finance</span>, <span class="text-red-700 font-bold">House Keeping</span></p>
+                    <p class="text-xs text-slate-700 font-medium leading-relaxed">Restricted Departments: <span class="text-red-700 font-bold">Central Operations</span> • <span class="text-red-700 font-bold">Finance</span> • <span class="text-red-700 font-bold">House Keeping</span></p>
                 </div>
                 
-                <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 sm:gap-2.5 flex-wrap">
                     <button onclick="requestAdminAction(() => openShiftRosterModal())" class="bg-white hover:bg-red-50 text-red-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-red-300 transition flex items-center gap-1.5">
                         <i data-lucide="calendar-plus" class="w-4 h-4 text-red-600"></i>
                         <span>Shift Roster (Admin)</span>
@@ -511,8 +574,8 @@
             </div>
 
             <!-- Scope & Department Filters -->
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 p-3 rounded-2xl shadow-2xs">
-                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto">
                     <button onclick="setRosterFilter('active')" id="btn-roster-active" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white transition flex items-center gap-1.5">
                         <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
                         <span>Active Staff (<span id="count-active">0</span>)</span>
@@ -544,14 +607,14 @@
                     <table class="w-full text-left text-xs text-slate-900">
                         <thead class="bg-red-600 text-white uppercase tracking-wider text-[10px] font-mono">
                             <tr>
-                                <th class="p-4">Staff Member</th>
-                                <th class="p-4">Emp ID</th>
-                                <th class="p-4">Department</th>
-                                <th class="p-4">Designation</th>
-                                <th class="p-4">Reporting Lead</th>
-                                <th class="p-4">Biometric Status</th>
-                                <th class="p-4">Record State</th>
-                                <th class="p-4 text-right">Admin Actions</th>
+                                <th class="py-3.5 px-4 text-left">Staff Member</th>
+                                <th class="py-3.5 px-4 text-left">Emp ID</th>
+                                <th class="py-3.5 px-4 text-left">Department</th>
+                                <th class="py-3.5 px-4 text-left">Designation</th>
+                                <th class="py-3.5 px-4 text-left">Reporting Lead</th>
+                                <th class="py-3.5 px-4 text-center">Biometric Status</th>
+                                <th class="py-3.5 px-4 text-center">Record State</th>
+                                <th class="py-3.5 px-4 text-right">Admin Actions</th>
                             </tr>
                         </thead>
                         <tbody id="employees-table-body" class="divide-y divide-slate-200">
@@ -566,15 +629,15 @@
         <!-- VIEW 4: ATTENDANCE LEDGER & CSV REPORTING                     -->
         <!-- ============================================================== -->
         <section id="view-reports" class="hidden space-y-5">
-            <div class="bg-white border border-slate-200 p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4 shadow-md">
-                <div>
-                    <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-red-600"></i>
+            <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-3xl flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 shadow-md">
+                <div class="space-y-1 text-left">
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2 leading-snug">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-red-600 flex-shrink-0"></i>
                         <span>Attendance Ledger &amp; Shift Allowance Calculations</span>
                     </h2>
-                    <p class="text-xs text-slate-700 font-medium mt-0.5">Historical records are permanently retained in local database, IndexedDB &amp; Backup File</p>
+                    <p class="text-xs text-slate-700 font-medium leading-relaxed">Historical records are permanently retained in local database, IndexedDB &amp; Backup File</p>
                 </div>
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 flex-wrap">
                     <button onclick="linkDiskFileForAutoSave()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 font-extrabold" title="Link local HTML file so every 10s auto-save writes directly to disk">
                         <i data-lucide="hard-drive-download" class="w-4 h-4 text-red-600"></i>
                         <span>Link Disk Auto-Save (10s)</span>
@@ -610,21 +673,21 @@
                     <table class="w-full text-left text-xs text-slate-900">
                         <thead class="bg-red-600 text-white uppercase tracking-wider text-[10px] font-mono">
                             <tr>
-                                <th class="p-3.5">Log ID / Date</th>
-                                <th class="p-3.5">Employee</th>
-                                <th class="p-3.5">Department</th>
-                                <th class="p-3.5">Manager Shift (Scheduled)</th>
-                                <th class="p-3.5">Actual Shift Attended</th>
-                                <th class="p-3.5">In Time</th>
-                                <th class="p-3.5">Out Time</th>
-                                <th class="p-3.5">Total Hours</th>
-                                <th class="p-3.5">Late Flag</th>
-                                <th class="p-3.5">Allowance</th>
-                                <th class="p-3.5">Edit Instances</th>
-                                <th class="p-3.5">Edited By</th>
-                                <th class="p-3.5">Remarks</th>
-                                <th class="p-3.5">Status</th>
-                                <th class="p-3.5 text-right">Correction</th>
+                                <th class="py-3.5 px-3.5 text-left">Log ID / Date</th>
+                                <th class="py-3.5 px-3.5 text-left">Employee</th>
+                                <th class="py-3.5 px-3.5 text-left">Department</th>
+                                <th class="py-3.5 px-3.5 text-left">Manager Shift</th>
+                                <th class="py-3.5 px-3.5 text-left">Actual Shift</th>
+                                <th class="py-3.5 px-3.5 text-center">In Time</th>
+                                <th class="py-3.5 px-3.5 text-center">Out Time</th>
+                                <th class="py-3.5 px-3.5 text-center">Total Hours</th>
+                                <th class="py-3.5 px-3.5 text-center">Late Flag</th>
+                                <th class="py-3.5 px-3.5 text-right">Allowance</th>
+                                <th class="py-3.5 px-3.5 text-center">Edit Instances</th>
+                                <th class="py-3.5 px-3.5 text-left">Edited By</th>
+                                <th class="py-3.5 px-3.5 text-left">Remarks</th>
+                                <th class="py-3.5 px-3.5 text-center">Status</th>
+                                <th class="py-3.5 px-3.5 text-right">Correction</th>
                             </tr>
                         </thead>
                         <tbody id="reports-table-body" class="divide-y divide-slate-200 font-mono text-[11px]">
@@ -2215,6 +2278,9 @@
             }
 
             const modal = document.getElementById('editor-biometric-modal');
+            if (!mediaStream || !mediaStream.active) {
+                initWebcam(true);
+            }
             const vid = document.getElementById('editor-scan-webcam');
             if (vid && mediaStream) {
                 vid.srcObject = mediaStream;
@@ -2614,6 +2680,56 @@
         }
 
         let currentCameraDeviceId = null;
+        let preferredFacingMode = "user";
+        let cameraPermissionDenied = false;
+        let cameraPermissionWatcherAttached = false;
+
+        async function setupCameraPermissionWatcher() {
+            if (cameraPermissionWatcherAttached) return;
+            cameraPermissionWatcherAttached = true;
+
+            // Re-attempt automatically when user returns from browser site settings or focuses tab
+            window.addEventListener('focus', () => {
+                if (cameraPermissionDenied && !mediaStream) {
+                    initWebcam(true);
+                }
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && cameraPermissionDenied && !mediaStream) {
+                    initWebcam(true);
+                }
+            });
+
+            if (navigator.permissions && navigator.permissions.query) {
+                try {
+                    const permStatus = await navigator.permissions.query({ name: 'camera' });
+                    permStatus.onchange = () => {
+                        if (permStatus.state === 'granted') {
+                            cameraPermissionDenied = false;
+                            initWebcam(false);
+                        } else if (permStatus.state === 'prompt') {
+                            cameraPermissionDenied = false;
+                            initWebcam(false);
+                        } else if (permStatus.state === 'denied') {
+                            cameraPermissionDenied = true;
+                        }
+                    };
+                } catch (e) {
+                    // Some browsers (Safari/iOS) do not support permissions.query('camera')
+                }
+            }
+        }
+
+        async function requestCameraPermissionAgain() {
+            currentCameraDeviceId = null;
+            await initWebcam(false);
+        }
+
+        async function switchCameraFacingModeAndRetry() {
+            currentCameraDeviceId = null;
+            preferredFacingMode = preferredFacingMode === "user" ? "environment" : "user";
+            await initWebcam(false);
+        }
 
         async function populateCameraDevices() {
             const select = document.getElementById('camera-device-select');
@@ -2656,21 +2772,23 @@
             await initWebcam();
         }
 
-        async function initWebcam() {
+        async function initWebcam(silentRetry = false) {
+            await setupCameraPermissionWatcher();
+
             const video = document.getElementById('webcam');
             const fallback = document.getElementById('camera-fallback');
             const cameraBadge = document.getElementById('camera-badge');
-
-            if (fallback) fallback.classList.add('hidden');
+            const permSteps = document.getElementById('camera-permission-steps');
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 if (fallback) {
                     fallback.classList.remove('hidden');
                     const errTitle = fallback.querySelector('h3');
-                    const errDesc = fallback.querySelector('p');
+                    const errDesc = document.getElementById('camera-fallback-desc') || fallback.querySelector('p');
                     if (errTitle) errTitle.textContent = "Camera Protocol Blocked";
-                    if (errDesc) errDesc.textContent = "Browsers restrict camera access on file:// URLs. Please allow camera permissions in site settings or run via localhost / Edge.";
+                    if (errDesc) errDesc.textContent = "Browsers restrict camera access on insecure file:// URLs. Open via HTTPS / localhost or enable camera permission in browser settings.";
                 }
+                if (permSteps) permSteps.classList.remove('hidden');
                 if (cameraBadge) {
                     cameraBadge.textContent = "Cam Blocked";
                     cameraBadge.className = "text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-300";
@@ -2684,7 +2802,7 @@
                         try { track.stop(); } catch(e) {}
                     });
                     mediaStream = null;
-                    await new Promise(r => setTimeout(r, 250));
+                    await new Promise(r => setTimeout(r, 200));
                 }
 
                 let videoConstraints = {
@@ -2693,9 +2811,9 @@
                 };
 
                 if (currentCameraDeviceId) {
-                    videoConstraints.deviceId = { exact: currentCameraDeviceId };
+                    videoConstraints.deviceId = { ideal: currentCameraDeviceId };
                 } else {
-                    videoConstraints.facingMode = "user";
+                    videoConstraints.facingMode = { ideal: preferredFacingMode };
                 }
 
                 try {
@@ -2704,18 +2822,32 @@
                         audio: false
                     });
                 } catch (firstErr) {
+                    if (firstErr.name === 'NotAllowedError' || firstErr.name === 'PermissionDeniedError') {
+                        throw firstErr;
+                    }
                     mediaStream = await navigator.mediaDevices.getUserMedia({
                         video: true,
                         audio: false
                     });
                 }
 
+                cameraPermissionDenied = false;
+                if (fallback) fallback.classList.add('hidden');
+                if (permSteps) permSteps.classList.add('hidden');
+
                 video.muted = true;
+                video.setAttribute('playsinline', '');
                 video.srcObject = mediaStream;
 
                 const enrollVideo = document.getElementById('enroll-webcam');
                 if (enrollVideo) {
                     enrollVideo.srcObject = mediaStream;
+                    enrollVideo.play().catch(() => {});
+                }
+                const editorScanVideo = document.getElementById('editor-scan-webcam');
+                if (editorScanVideo) {
+                    editorScanVideo.srcObject = mediaStream;
+                    editorScanVideo.play().catch(() => {});
                 }
 
                 await new Promise((resolve) => {
@@ -2743,24 +2875,33 @@
                 await populateCameraDevices();
 
                 startFaceMatcherLoop();
-                showToast("Webcam connected successfully", "success");
+                if (!silentRetry) {
+                    showToast("Webcam connected successfully", "success");
+                }
             } catch (err) {
                 if (fallback) {
                     fallback.classList.remove('hidden');
-                    const errDesc = fallback.querySelector('p');
+                    const errDesc = document.getElementById('camera-fallback-desc') || fallback.querySelector('p');
                     if (errDesc) {
                         if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-                            errDesc.textContent = "Camera permission was denied. Click the lock/camera icon in your browser URL bar to Allow.";
+                            cameraPermissionDenied = true;
+                            errDesc.textContent = "Camera access was blocked in an earlier attempt. Because browsers lock denied permissions for security, follow the quick steps below to re-allow it:";
+                            if (permSteps) permSteps.classList.remove('hidden');
                         } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
-                            errDesc.textContent = "Camera is locked by another app (like Teams/Zoom) or Windows Hello IR camera was selected. Select another camera from the dropdown above.";
+                            errDesc.textContent = "Camera is busy in another app (Teams/Zoom) or an IR camera was picked. Tap 'Switch Cam' or select another camera.";
+                            if (permSteps) permSteps.classList.add('hidden');
                         } else {
                             errDesc.textContent = `Camera error: ${err.message || err.name}`;
+                            if (permSteps) permSteps.classList.add('hidden');
                         }
                     }
                 }
                 if (cameraBadge) {
                     cameraBadge.textContent = "Cam Inactive";
                     cameraBadge.className = "text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-300";
+                }
+                if (!silentRetry && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+                    showToast("Camera permission is blocked by browser. Allow Camera in the address bar icon, then tap 'Allow & Start Camera'.", "warning");
                 }
             }
         }
@@ -4205,12 +4346,16 @@
             if (modal) modal.classList.add('hidden');
         }
 
-        function openRegisterModal(empToEdit = null) {
+        async function openRegisterModal(empToEdit = null) {
             document.getElementById('register-modal').classList.remove('hidden');
             
+            if (!mediaStream || !mediaStream.active) {
+                await initWebcam(true);
+            }
             const enrollVideo = document.getElementById('enroll-webcam');
             if (enrollVideo && mediaStream) {
                 enrollVideo.srcObject = mediaStream;
+                enrollVideo.play().catch(() => {});
             }
 
             const form = document.getElementById('employee-form');
@@ -4521,42 +4666,42 @@
 
                 return `
                 <tr class="hover:bg-red-50/50 transition ${isArchived ? 'opacity-85 bg-slate-100/60' : ''}">
-                    <td class="p-4">
-                        <div class="flex items-center gap-3">
+                    <td class="py-3.5 px-4 text-left">
+                        <div class="flex items-center gap-3 min-w-[170px]">
                             <div class="w-9 h-9 rounded-xl bg-red-50 border border-red-300 flex items-center justify-center font-extrabold text-red-700 overflow-hidden flex-shrink-0">
                                 ${emp.photo ? `<img src="${emp.photo}" class="w-full h-full object-cover">` : emp.name.charAt(0)}
                             </div>
-                            <div>
-                                <span class="font-extrabold text-slate-900 block ${isArchived ? 'line-through text-slate-600' : ''}">${emp.name}</span>
-                                <span class="text-[11px] text-slate-700 font-semibold">${emp.dept}</span>
+                            <div class="min-w-0">
+                                <span class="font-extrabold text-slate-900 block leading-tight truncate ${isArchived ? 'line-through text-slate-600' : ''}">${emp.name}</span>
+                                <span class="text-[11px] text-slate-600 font-semibold block leading-tight mt-0.5">${emp.dept}</span>
                             </div>
                         </div>
                     </td>
-                    <td class="p-4 font-mono font-extrabold text-red-700">${emp.id}</td>
-                    <td class="p-4">
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${deptBadge}">
+                    <td class="py-3.5 px-4 text-left font-mono font-extrabold text-red-700 whitespace-nowrap tabular-nums">${emp.id}</td>
+                    <td class="py-3.5 px-4 text-left whitespace-nowrap">
+                        <span class="inline-block px-2.5 py-1 rounded-md text-[10px] font-bold border ${deptBadge}">
                             ${emp.dept}
                         </span>
                     </td>
-                    <td class="p-4 text-slate-900 font-bold">${emp.role}</td>
-                    <td class="p-4 text-slate-800 font-semibold">${emp.manager}</td>
-                    <td class="p-4">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold ${emp.faceVector ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-orange-50 text-orange-800 border border-orange-300'}">
+                    <td class="py-3.5 px-4 text-left text-slate-900 font-bold min-w-[150px]">${emp.role}</td>
+                    <td class="py-3.5 px-4 text-left text-slate-800 font-semibold whitespace-nowrap">${emp.manager}</td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold ${emp.faceVector ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-orange-50 text-orange-800 border border-orange-300'}">
                             <span class="w-1.5 h-1.5 rounded-full ${emp.faceVector ? 'bg-emerald-600' : 'bg-orange-600'}"></span>
                             ${emp.faceVector ? 'Face Enrolled' : 'Pending Snap'}
                         </span>
                     </td>
-                    <td class="p-4">
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
                         ${isArchived 
-                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-300" title="Retained permanently since ${emp.archivedAt || 'earlier'}">
-                                <i data-lucide="archive" class="w-3 h-3"></i> Archived (Deactivated)
+                            ? `<span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-300" title="Retained permanently since ${emp.archivedAt || 'earlier'}">
+                                <i data-lucide="archive" class="w-3 h-3"></i> Archived
                                </span>`
-                            : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                            : `<span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                                 <i data-lucide="check" class="w-3 h-3"></i> Active
                                </span>`
                         }
                     </td>
-                    <td class="p-4 text-right">
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-1.5">
                             ${!isArchived ? `
                                 <button onclick='requestAdminAction(() => openRegisterModal(${JSON.stringify(emp).replace(/'/g, "&#39;")}))' class="p-1.5 rounded-lg bg-white border border-slate-300 hover:border-red-600 text-slate-800 hover:text-red-700 transition" title="Admin Edit Employee">
@@ -4612,40 +4757,40 @@
 
                 return `
                     <tr class="hover:bg-red-50/50 transition">
-                        <td class="p-3.5">
-                            <span class="font-extrabold text-slate-900 block">${log.logId}</span>
-                            <span class="text-[10px] text-slate-700 font-semibold">${log.date}</span>
+                        <td class="py-3.5 px-3.5 text-left whitespace-nowrap tabular-nums">
+                            <span class="font-extrabold text-slate-900 block leading-tight">${log.logId}</span>
+                            <span class="text-[10px] text-slate-600 font-semibold block mt-0.5">${log.date}</span>
                         </td>
-                        <td class="p-3.5 font-sans">
-                            <span class="font-extrabold text-slate-900 block text-xs">${log.name}</span>
-                            <span class="text-[10px] text-red-700 font-mono font-bold">${log.empId}</span>
+                        <td class="py-3.5 px-3.5 text-left font-sans whitespace-nowrap">
+                            <span class="font-extrabold text-slate-900 block text-xs leading-tight">${log.name}</span>
+                            <span class="text-[10px] text-red-700 font-mono font-bold block mt-0.5">${log.empId}</span>
                         </td>
-                        <td class="p-3.5">
-                            <span class="px-2 py-0.5 rounded text-[10px] bg-red-50 border border-red-200 text-red-700 font-extrabold">
+                        <td class="py-3.5 px-3.5 text-left whitespace-nowrap">
+                            <span class="inline-block px-2 py-0.5 rounded text-[10px] bg-red-50 border border-red-200 text-red-700 font-extrabold">
                                 ${log.dept}
                             </span>
                         </td>
-                        <td class="p-3.5">
-                            <span class="text-slate-900 font-bold block">${mgrShiftName}</span>
-                            <span class="text-[10px] text-slate-700 font-semibold">[${mgrSource}]</span>
+                        <td class="py-3.5 px-3.5 text-left min-w-[160px]">
+                            <span class="text-slate-900 font-bold block leading-tight">${mgrShiftName}</span>
+                            <span class="text-[10px] text-slate-600 font-semibold block mt-0.5">[${mgrSource}]</span>
                         </td>
-                        <td class="p-3.5">
-                            <span class="${isDifferentShift ? 'text-orange-700 font-extrabold' : 'text-slate-900 font-semibold'} block">${actualShiftName}</span>
+                        <td class="py-3.5 px-3.5 text-left min-w-[160px]">
+                            <span class="${isDifferentShift ? 'text-orange-700 font-extrabold' : 'text-slate-900 font-semibold'} block leading-tight">${actualShiftName}</span>
                             ${isDifferentShift 
-                                ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-300 text-[9px] font-extrabold">SHIFT CHANGED</span>`
-                                : `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[9px] font-bold">MATCHED</span>`
+                                ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-300 text-[9px] font-extrabold">SHIFT CHANGED</span>`
+                                : `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[9px] font-bold">MATCHED</span>`
                             }
                         </td>
-                        <td class="p-3.5 text-emerald-800 font-extrabold">${log.inTime}</td>
-                        <td class="p-3.5 text-orange-700 font-extrabold">${log.outTime || '<span class="text-red-600 font-bold italic">Active</span>'}</td>
-                        <td class="p-3.5 font-extrabold text-red-700">${log.grossHours ? log.grossHours + ' hrs' : '--'}</td>
-                        <td class="p-3.5">
+                        <td class="py-3.5 px-3.5 text-center text-emerald-800 font-extrabold whitespace-nowrap tabular-nums">${log.inTime}</td>
+                        <td class="py-3.5 px-3.5 text-center text-orange-700 font-extrabold whitespace-nowrap tabular-nums">${log.outTime || '<span class="text-red-600 font-bold italic">Active</span>'}</td>
+                        <td class="py-3.5 px-3.5 text-center font-extrabold text-red-700 whitespace-nowrap tabular-nums">${log.grossHours ? log.grossHours + ' hrs' : '--'}</td>
+                        <td class="py-3.5 px-3.5 text-center whitespace-nowrap">
                             ${isLate 
-                                ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-300 text-[10px] font-extrabold">+${log.lateMins}m Late</span>`
-                                : `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-bold">On Time</span>`
+                                ? `<span class="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-300 text-[10px] font-extrabold">+${log.lateMins}m Late</span>`
+                                : `<span class="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-bold">On Time</span>`
                             }
                         </td>
-                        <td class="p-3.5">
+                        <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">
                             ${(() => {
                                 const shiftObj = SHIFTS.find(s => s.id === log.shiftId);
                                 const origBase = (log.baseAllowance !== undefined) ? log.baseAllowance : (shiftObj ? shiftObj.allowance : (log.allowance || 0));
@@ -4662,31 +4807,31 @@
                                 return `<span class="font-extrabold text-emerald-800">₹${adj.finalAllowance}</span>`;
                             })()}
                         </td>
-                        <td class="p-3.5">
+                        <td class="py-3.5 px-3.5 text-center whitespace-nowrap">
                             ${(() => {
                                 const insts = ensureLogInstancesArray(log);
                                 if (insts.length === 0) {
-                                    return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold">00 instances in edit</span>`;
+                                    return `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold">00 instances</span>`;
                                 }
                                 const latest = insts[insts.length - 1];
                                 return `
-                                    <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-300 text-[10px] font-extrabold block">${formatOrdinalInstance(insts.length)}</span>
-                                    <span class="text-[9px] text-slate-800 font-bold block mt-0.5">${latest.fromTime} &rarr; ${latest.toTime}</span>
+                                    <span class="inline-block px-2 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-300 text-[10px] font-extrabold">${formatOrdinalInstance(insts.length)}</span>
+                                    <span class="text-[9px] text-slate-800 font-bold block mt-0.5 tabular-nums">${latest.fromTime} &rarr; ${latest.toTime}</span>
                                 `;
                             })()}
                         </td>
-                        <td class="p-3.5 font-sans">
-                            <span class="text-slate-900 font-bold block">${log.lastEditedBy || '--'}</span>
+                        <td class="py-3.5 px-3.5 text-left font-sans min-w-[140px]">
+                            <span class="text-slate-900 font-bold block leading-snug">${log.lastEditedBy || '--'}</span>
                         </td>
-                        <td class="p-3.5 font-sans max-w-[200px]">
-                            <span class="text-slate-800 font-medium block break-words">${log.lastRemarks || '--'}</span>
+                        <td class="py-3.5 px-3.5 text-left font-sans min-w-[160px] max-w-[220px]">
+                            <span class="text-slate-800 font-medium block break-words leading-snug">${log.lastRemarks || '--'}</span>
                         </td>
-                        <td class="p-3.5">
-                            <span class="px-2.5 py-1 rounded-md text-[10px] font-extrabold ${log.outTime ? 'bg-slate-100 text-slate-900 border border-slate-300' : 'bg-emerald-50 text-emerald-800 border border-emerald-300'}">
+                        <td class="py-3.5 px-3.5 text-center whitespace-nowrap">
+                            <span class="inline-block px-2.5 py-1 rounded-md text-[10px] font-extrabold ${log.outTime ? 'bg-slate-100 text-slate-900 border border-slate-300' : 'bg-emerald-50 text-emerald-800 border border-emerald-300'}">
                                 ${log.outTime ? 'Completed' : 'On Duty'}
                             </span>
                         </td>
-                        <td class="p-3.5 text-right">
+                        <td class="py-3.5 px-3.5 text-right whitespace-nowrap">
                             <button onclick="requestAdminAction(() => openLogCorrectionModal('${log.logId}'))" class="p-1.5 rounded-lg bg-white hover:bg-red-50 text-slate-900 hover:text-red-700 transition inline-flex items-center gap-1 border border-slate-300" title="Correct / Edit Punch">
                                 <i data-lucide="settings" class="w-3.5 h-3.5 text-red-600"></i>
                                 <span class="text-[10px] font-extrabold">Edit</span>
